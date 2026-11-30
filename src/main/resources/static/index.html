@@ -1,0 +1,95 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="theme-color" content="#f7f8f5">
+  <title>Rutas | Panel de entregas</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Manrope:wght@700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="/styles.css">
+</head>
+<body>
+  <aside class="sidebar">
+    <a class="brand" href="/" aria-label="Rutas inicio">
+      <span class="brand-mark"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 7.5 12 3l9 4.5v9L12 21l-9-4.5v-9Z"/><path d="m3 7.5 9 4.5 9-4.5M12 12v9"/></svg></span>
+      <span>Rutas</span>
+    </a>
+
+    <nav class="nav" aria-label="Navegación principal">
+      <a class="nav-item active" href="#"><svg viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="7" rx="2"/><rect x="14" y="3" width="7" height="7" rx="2"/><rect x="3" y="14" width="7" height="7" rx="2"/><rect x="14" y="14" width="7" height="7" rx="2"/></svg><span>Resumen</span></a>
+      <a class="nav-item" href="#entregas"><svg viewBox="0 0 24 24"><path d="M3 6h18M3 12h18M3 18h18"/><path d="M7 3v18M17 3v18"/></svg><span>Entregas</span><b id="navCount">0</b></a>
+      <a class="nav-item" href="/swagger-ui.html" target="_blank"><svg viewBox="0 0 24 24"><path d="M12 3a9 9 0 1 0 9 9"/><path d="M12 3v9h9"/></svg><span>API</span></a>
+    </nav>
+
+    <div class="sidebar-footer">
+      <div class="avatar">MA</div>
+      <div><strong>Administrador</strong><span>Entregas API</span></div>
+      <button class="icon-button" title="Más opciones" aria-label="Más opciones">•••</button>
+    </div>
+  </aside>
+
+  <main class="main">
+    <header class="topbar">
+      <button class="menu-button" id="menuButton" aria-label="Abrir menú"><span></span><span></span><span></span></button>
+      <div>
+        <p class="eyebrow">OPERACIONES</p>
+        <h1>Resumen de entregas</h1>
+      </div>
+      <button class="primary-button" id="newDeliveryButton"><span>＋</span> Nueva entrega</button>
+    </header>
+
+    <section class="metrics" aria-label="Resumen">
+      <article class="metric-card"><div class="metric-icon blue"><svg viewBox="0 0 24 24"><path d="M3 7h11v10H3zM14 10h4l3 3v4h-7z"/><circle cx="7" cy="18" r="2"/><circle cx="18" cy="18" r="2"/></svg></div><div><span>Total</span><strong id="totalMetric">0</strong></div><small id="totalTrend">Todas las entregas</small></article>
+      <article class="metric-card"><div class="metric-icon yellow"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg></div><div><span>Pendientes</span><strong id="pendingMetric">0</strong></div><small>Por despachar</small></article>
+      <article class="metric-card"><div class="metric-icon purple"><svg viewBox="0 0 24 24"><path d="M3 12h5l2-5 4 10 2-5h5"/></svg></div><div><span>En ruta</span><strong id="routeMetric">0</strong></div><small>En distribución</small></article>
+      <article class="metric-card"><div class="metric-icon green"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="m8 12 3 3 5-6"/></svg></div><div><span>Entregadas</span><strong id="deliveredMetric">0</strong></div><small id="deliveredRate">0% completado</small></article>
+    </section>
+
+    <section class="content-card" id="entregas">
+      <div class="table-header">
+        <div><p class="eyebrow">GESTIÓN</p><h2>Entregas recientes</h2></div>
+        <div class="table-actions">
+          <label class="search"><svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="m20 20-4-4"/></svg><input id="searchInput" type="search" placeholder="Buscar entrega" aria-label="Buscar entrega"></label>
+          <select id="statusFilter" aria-label="Filtrar por estado">
+            <option value="">Todos los estados</option>
+            <option value="PENDIENTE">Pendientes</option>
+            <option value="EN_RUTA">En ruta</option>
+            <option value="ENTREGADA">Entregadas</option>
+            <option value="CANCELADA">Canceladas</option>
+          </select>
+        </div>
+      </div>
+
+      <div class="table-wrap">
+        <div class="deliveries-grid" id="deliveriesBody"></div>
+        <div class="empty-state" id="emptyState" hidden>
+          <div>📦</div><h3>No hay entregas</h3><p>Crea una nueva entrega para comenzar.</p>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <div class="modal-backdrop" id="deliveryModal" hidden>
+    <section class="modal" role="dialog" aria-modal="true" aria-labelledby="modalTitle">
+      <header><div><p class="eyebrow">DETALLE DE ENVÍO</p><h2 id="modalTitle">Nueva entrega</h2></div><button class="close-button" id="closeModal" aria-label="Cerrar">×</button></header>
+      <form id="deliveryForm">
+        <input type="hidden" id="deliveryId">
+        <div class="form-grid">
+          <label><span>Destinatario *</span><input id="destinatario" required placeholder="Nombre completo"></label>
+          <label><span>Ciudad *</span><input id="ciudad" required placeholder="Ej. Bogotá"></label>
+          <label class="full"><span>Dirección *</span><input id="direccion" required placeholder="Dirección de entrega"></label>
+          <label><span>Teléfono</span><input id="telefono" placeholder="Número de contacto"></label>
+          <label><span>Repartidor</span><input id="repartidor" placeholder="Nombre del repartidor"></label>
+          <label class="full"><span>Descripción</span><textarea id="descripcion" rows="3" placeholder="Detalles del paquete"></textarea></label>
+        </div>
+        <footer><button type="button" class="secondary-button" id="cancelModal">Cancelar</button><button type="submit" class="primary-button" id="saveButton">Crear entrega</button></footer>
+      </form>
+    </section>
+  </div>
+
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+  <script src="/app.js"></script>
+</body>
+</html>
